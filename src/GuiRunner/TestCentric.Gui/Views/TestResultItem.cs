@@ -19,13 +19,16 @@ namespace TestCentric.Gui.Views
         private string? _message;
         private string? _rawStackTrace;
 
-        public TestResultItem(string status, string testName, string? message, string? stackTrace)
+        public TestResultItem(string status, string testName, string? message, string? stackTrace, string testId)
         {
             this._status = status;
             this._testName = testName;
             this._message = message;
             this._rawStackTrace = stackTrace;
+            this.TestId = testId;
         }
+
+        public string TestId { get; }
 
         public override string ToString()
         {

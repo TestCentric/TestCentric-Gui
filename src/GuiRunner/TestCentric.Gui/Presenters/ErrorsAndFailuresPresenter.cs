@@ -114,28 +114,50 @@ namespace TestCentric.Gui.Presenters
         {
             ClearDisplay();
 
-            if (_selectedResult != null &&
-                (_selectedResult.Status == TestStatus.Failed || _selectedResult.Status == TestStatus.Warning) &&
-                _selectedResult.Site != FailureSite.Parent)
+            if (_selectedResult != null)
             {
-                string status = _selectedResult.Outcome.Label;
-                if (string.IsNullOrEmpty(status))
-                    status = _selectedResult.Status.ToString();
-                string testName = _selectedResult.FullName;
-
-                if (_selectedResult.IsSuite && _selectedResult.Site == FailureSite.SetUp)
-                    testName += " (TestFixtureSetUp)";
-
-                if (_selectedResult.Assertions.Count > 0)
-                    foreach (var assertion in _selectedResult.Assertions)
-                        AddResult(testName, assertion);
-                else if (_selectedResult.TestCount == 1)
-                    // Add result to detail list only for single test cases: avoid displaying general message "One or more child tests had errors"
-                    AddResult(_selectedResult);
+                AddResults(_selectedItem as TestNode, _selectedResult);
             }
 
             InitializeTestResultSubView();
             InitializeTestOutputSubView();
+        }
+
+        /// <summary>
+        /// Adds the node's own errors and the errors of all its descendants to the detail list
+        /// </summary>
+        private void AddResults(TestNode? testNode, ResultNode resultNode)
+        {
+            AddResultsForNode(resultNode);
+
+            if (testNode is not {IsSuite: true})
+                return;
+
+            foreach (TestNode child in testNode.Children)
+            {
+                ResultNode? childResult = _model.TestResultManager.GetResultForTest(child.Id);
+                if (childResult != null)
+                    AddResults(child, childResult);
+            }
+        }
+
+        private void AddResultsForNode(ResultNode resultNode)
+        {
+            if ((resultNode.Status != TestStatus.Failed && resultNode.Status != TestStatus.Warning) ||
+                resultNode.Site == FailureSite.Parent)
+                return;
+
+            string testName = resultNode.FullName;
+
+            if (resultNode.IsSuite && resultNode.Site == FailureSite.SetUp)
+                testName += " (TestFixtureSetUp)";
+
+            if (resultNode.Assertions.Count > 0)
+                foreach (var assertion in resultNode.Assertions)
+                    AddResult(resultNode, testName, assertion);
+            else if (resultNode.TestCount == 1)
+                // Suites with children only report the general message "One or more child tests had errors"; their children are listed separately
+                AddResult(resultNode);
         }
 
         private void ClearDisplay()
@@ -144,24 +166,24 @@ namespace TestCentric.Gui.Presenters
             _testSubViewPresenter.Clear();
         }
 
-        private void AddResult(string testName, AssertionResult assertion)
+        private void AddResult(ResultNode resultNode, string testName, AssertionResult assertion)
         {
             string status = assertion.Status;
-            if (string.IsNullOrEmpty(status) && _selectedResult != null)
-                status = GetStatusDisplay(_selectedResult);
-            _view.AddResult(status, testName, IndentMessage(assertion.Message), assertion.StackTrace);
+            if (string.IsNullOrEmpty(status))
+                status = GetStatusDisplay(resultNode);
+            _view.AddResult(status, testName, IndentMessage(assertion.Message), assertion.StackTrace, resultNode.Id);
         }
 
         private void AddResult(ResultNode resultNode)
         {
-            _view.AddResult(GetStatusDisplay(resultNode), resultNode.FullName, IndentMessage(resultNode.Message), resultNode.StackTrace);
+            _view.AddResult(GetStatusDisplay(resultNode), resultNode.FullName, IndentMessage(resultNode.Message), resultNode.StackTrace, resultNode.Id);
         }
 
         private string GetStatusDisplay(ResultNode resultNode)
         {
-            string status = _selectedResult!.Outcome.Label;
+            string status = resultNode.Outcome.Label;
             if (string.IsNullOrEmpty(status))
-                status = _selectedResult.Status.ToString();
+                status = resultNode.Status.ToString();
             return status;
         }
 

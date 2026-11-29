@@ -1,4 +1,4 @@
-// ***********************************************************************
+﻿// ***********************************************************************
 // Copyright (c) Charlie Poole and TestCentric contributors.
 // Licensed under the MIT License. See LICENSE file in root directory.
 // ***********************************************************************
@@ -15,7 +15,7 @@ namespace TestCentric.Gui.Views
         [TestCase(null, "stack trace string")]
         public void ToStringTest(string message, string stackTrace)
         {
-            var item = new TestResultItem("STATUS", "dummy test name", message, stackTrace);
+            var item = new TestResultItem("STATUS", "dummy test name", message, stackTrace, "1");
             Assert.That(item.ToString(), Is.Not.Null);
         }
     }
