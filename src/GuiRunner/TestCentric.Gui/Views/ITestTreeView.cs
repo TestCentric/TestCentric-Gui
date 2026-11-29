@@ -44,6 +44,8 @@ namespace TestCentric.Gui.Views
         ICommand ViewAsXmlCommand { get; }
         ICommand RemoveTestPackageCommand { get; }
         IKeyCommand TreeViewDeleteKeyCommand { get; }
+        IKeyCommand NextFailureKeyCommand { get; }
+        IKeyCommand PreviousFailureKeyCommand { get; }
 
         // Tree Properties
         ContextMenuStrip TreeContextMenu { get; }

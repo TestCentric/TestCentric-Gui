@@ -335,6 +335,12 @@ namespace TestCentric.Gui.Controls
         const uint WM_MBUTTONDOWN   = 0x207;
         const uint WM_MBUTTONUP     = 0x208;
         const uint WM_MBUTTONDBLCLK = 0x209;
+        const uint WM_KEYDOWN      = 0x100;
+        const uint WM_KEYUP        = 0x101;
+        const uint WM_CHAR         = 0x102;
+        const uint WM_SYSKEYDOWN   = 0x104;
+        const uint WM_SYSKEYUP     = 0x105;
+        const uint WM_SYSCHAR      = 0x106;
 
         protected override void WndProc(ref Message m)
         {
@@ -353,6 +359,14 @@ namespace TestCentric.Gui.Controls
                 IntPtr lParam = (IntPtr)((treeViewPoint.Y << 16) | (treeViewPoint.X & 0xFFFF));
 
                 SendMessage(_control.Handle, m.Msg, m.WParam, lParam);
+                return;
+            }
+            else if (_control is TreeView &&
+                (m.Msg == WM_KEYDOWN || m.Msg == WM_KEYUP || m.Msg == WM_CHAR ||
+                 m.Msg == WM_SYSKEYDOWN || m.Msg == WM_SYSKEYUP || m.Msg == WM_SYSCHAR))
+            {
+                // Forward the key event to the TreeView
+                SendMessage(_control.Handle, m.Msg, m.WParam, m.LParam);
                 return;
             }
 

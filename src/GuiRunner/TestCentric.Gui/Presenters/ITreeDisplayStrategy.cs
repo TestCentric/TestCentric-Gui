@@ -62,5 +62,10 @@ namespace TestCentric.Gui.Presenters
         /// Selects and reveals the tree node representing the given test
         /// </summary>
         void SelectTestNode(TestNode testNode);
+
+        /// <summary>
+        /// Selects the next (or previous) tree node representing a failed test case, starting at the selected node
+        /// </summary>
+        void SelectNextFailedTest(bool forward);
     }
 }

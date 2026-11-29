@@ -180,6 +180,45 @@ namespace TestCentric.Gui.Presenters
             _view.SelectedNode = treeNodes[0];
         }
 
+        public void SelectNextFailedTest(bool forward)
+        {
+            if (_view.Nodes == null)
+                return;
+
+            var allNodes = new List<TreeNode>();
+            CollectTreeNodes(_view.Nodes, allNodes);
+            if (allNodes.Count == 0)
+                return;
+
+            int start = _view.SelectedNode != null ? allNodes.IndexOf(_view.SelectedNode) : -1;
+            int step = forward ? 1 : -1;
+            if (start < 0)
+                start = forward ? -1 : allNodes.Count;
+
+            // Search from the selected node and wrap around at the end of the tree
+            for (int i = 1; i <= allNodes.Count; i++)
+            {
+                int index = ((start + step * i) % allNodes.Count + allNodes.Count) % allNodes.Count;
+                var treeNode = allNodes[index];
+                if (treeNode.Tag is TestNode { IsSuite: false } testNode &&
+                    GetResultForTest(testNode)?.Outcome.Status == TestStatus.Failed)
+                {
+                    treeNode.EnsureVisible();
+                    _view.SelectedNode = treeNode;
+                    return;
+                }
+            }
+        }
+
+        private static void CollectTreeNodes(TreeNodeCollection treeNodes, List<TreeNode> result)
+        {
+            foreach (TreeNode treeNode in treeNodes)
+            {
+                result.Add(treeNode);
+                CollectTreeNodes(treeNode.Nodes, result);
+            }
+        }
+
         #endregion
 
         #region Helper Methods

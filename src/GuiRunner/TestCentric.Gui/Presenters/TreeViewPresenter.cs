@@ -165,6 +165,8 @@ namespace TestCentric.Gui.Presenters
             _view.CollapseToFixturesCommand.Execute += () => Strategy.CollapseToFixtures();
             _view.RemoveTestPackageCommand.Execute += () => RemoveTestPackage();
             _view.TreeViewDeleteKeyCommand.KeyUp += () => RemoveTestPackage();
+            _view.NextFailureKeyCommand.KeyUp += () => _strategy?.SelectNextFailedTest(true);
+            _view.PreviousFailureKeyCommand.KeyUp += () => _strategy?.SelectNextFailedTest(false);
             _view.ShowCheckBoxes.CheckedChanged += OnShowCheckBoxChanged;
             _view.ShowTestDuration.CheckedChanged += OnShowTestDurationChanged;
 
