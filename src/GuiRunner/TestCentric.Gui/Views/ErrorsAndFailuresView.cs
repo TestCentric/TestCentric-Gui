@@ -194,27 +194,29 @@ namespace TestCentric.Gui.Views
         {
             if (e.Index >= 0)
             {
-                e.DrawBackground();
+                bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+                Color backColor = selected ? SystemColors.Highlight
+                    : e.Index % 2 == 0 ? SystemColors.Window
+                    : BlendColors(SystemColors.Window, SystemColors.WindowText, 0.05f);
+
+                // Fill the full row width, also beyond the item width when scrolled horizontally
+                var rowBounds = new Rectangle(0, e.Bounds.Top, Math.Max(detailList.ClientSize.Width, detailList.HorizontalExtent), e.Bounds.Height);
+                using (var backBrush = new SolidBrush(backColor))
+                    e.Graphics.FillRectangle(backBrush, rowBounds);
+
                 TestResultItem item = (TestResultItem)detailList.Items[e.Index];
-                Brush brush = (e.State & DrawItemState.Selected) == DrawItemState.Selected
-                    ? SystemBrushes.HighlightText
-                    : SystemBrushes.WindowText;
+                Brush brush = selected ? SystemBrushes.HighlightText : SystemBrushes.WindowText;
                 e.Graphics.DrawString(item.ToString(), detailList.Font, brush, e.Bounds.Left, e.Bounds.Top + ITEM_MARGIN);
+                e.DrawFocusRectangle();
             }
         }
 
-        private void RefillDetailList()
+        private static Color BlendColors(Color baseColor, Color overlay, float amount)
         {
-            if (this.detailList.Items.Count > 0)
-            {
-                this.detailList.BeginUpdate();
-                ArrayList copiedItems = new ArrayList(detailList.Items);
-                this.detailList.Items.Clear();
-                foreach (object item in copiedItems)
-                    this.detailList.Items.Add(item);
-                this.detailList.EndUpdate();
-                this.detailList.Invalidate();
-            }
+            return Color.FromArgb(
+                (int)(baseColor.R + (overlay.R - baseColor.R) * amount),
+                (int)(baseColor.G + (overlay.G - baseColor.G) * amount),
+                (int)(baseColor.B + (overlay.B - baseColor.B) * amount));
         }
 
         private void copyDetailMenuItem_Click(object sender, System.EventArgs e)
