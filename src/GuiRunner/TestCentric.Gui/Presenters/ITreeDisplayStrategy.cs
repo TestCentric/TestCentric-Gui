@@ -57,5 +57,10 @@ namespace TestCentric.Gui.Presenters
         /// If setting 'ShowDuration' is active and test results are available, show test duration in tree node.
         /// </summary>
         void UpdateTreeNodeNames();
+
+        /// <summary>
+        /// Selects and reveals the tree node representing the given test
+        /// </summary>
+        void SelectTestNode(TestNode testNode);
     }
 }

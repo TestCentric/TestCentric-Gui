@@ -71,6 +71,12 @@ namespace TestCentric.Gui.Presenters
         {
             #region Model Events
 
+            _model.Events.SelectedItemChanged += (ea) =>
+            {
+                if (ea.TestItem is TestNode testNode)
+                    _strategy?.SelectTestNode(testNode);
+            };
+
             _model.Events.TestLoaded += (ea) =>
             {
                 EnsureNonRunnableFilesAreVisible(ea.Test);

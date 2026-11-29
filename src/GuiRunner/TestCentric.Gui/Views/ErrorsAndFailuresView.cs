@@ -9,6 +9,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using NUnit;
 using NUnit.UiException.Controls;
+using TestCentric.Gui.Elements;
 
 namespace TestCentric.Gui.Views
 {
@@ -55,6 +56,8 @@ namespace TestCentric.Gui.Views
             };
 
             flowLayoutPanel.Layout += FlowLayoutPanel_Layout;
+
+            SelectInTreeCommand = new CommandMenuElement(selectInTreeMenuItem);
         }
 
         #endregion
@@ -65,6 +68,9 @@ namespace TestCentric.Gui.Views
         public event EventHandler? SourceCodeSplitterDistanceChanged;
         public event EventHandler? SourceCodeSplitOrientationChanged;
         public event EventHandler? SourceCodeDisplayChanged;
+        public ICommand SelectInTreeCommand { get; }
+
+        public string? SelectedTestId => (detailList.SelectedItem as TestResultItem)?.TestId;
 
         public ITestResultSubView TestResultSubView => testResultSubView;
 

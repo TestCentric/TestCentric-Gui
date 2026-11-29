@@ -170,6 +170,16 @@ namespace TestCentric.Gui.Presenters
             }
         }
 
+        public void SelectTestNode(TestNode testNode)
+        {
+            var treeNodes = GetTreeNodesForTest(testNode.Id);
+            if (treeNodes.Count == 0 || (_view.SelectedNode != null && treeNodes.Contains(_view.SelectedNode)))
+                return;
+
+            treeNodes[0].EnsureVisible();
+            _view.SelectedNode = treeNodes[0];
+        }
+
         #endregion
 
         #region Helper Methods

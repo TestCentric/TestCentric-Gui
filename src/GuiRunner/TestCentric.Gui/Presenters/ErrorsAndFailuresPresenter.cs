@@ -49,6 +49,8 @@ namespace TestCentric.Gui.Presenters
             WireUpEvents();
         }
 
+        private bool _isSelectingInTree;
+
         private void WireUpEvents()
         {
             // Events that arise in the model
@@ -67,6 +69,10 @@ namespace TestCentric.Gui.Presenters
 
             _model.Events.SelectedItemChanged += (TestItemEventArgs e) =>
             {
+                // Selecting a listed test in the tree must not replace the list the user is navigating
+                if (_isSelectingInTree)
+                    return;
+
                 _selectedItem = e.TestItem;
                 var testNode = e.TestItem as TestNode;
                 _selectedResult = testNode == null ? null : _model.TestResultManager.GetResultForTest(testNode.Id);
@@ -76,6 +82,22 @@ namespace TestCentric.Gui.Presenters
             };
 
             // Events that arise in the view
+
+            _view.SelectInTreeCommand.Execute += () =>
+            {
+                if (_view.SelectedTestId is string testId && _model.GetTestById(testId) is TestNode testNode)
+                {
+                    _isSelectingInTree = true;
+                    try
+                    {
+                        _model.ActiveTestItem = testNode;
+                    }
+                    finally
+                    {
+                        _isSelectingInTree = false;
+                    }
+                }
+            };
 
             _view.SplitterPositionChanged += (object? sender, EventArgs e) =>
             {

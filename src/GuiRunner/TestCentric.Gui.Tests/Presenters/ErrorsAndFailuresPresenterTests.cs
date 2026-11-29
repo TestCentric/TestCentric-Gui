@@ -156,6 +156,23 @@ namespace TestCentric.Gui.Presenters
         }
 
         [Test]
+        public void WhenSelectInTreeIsExecuted_ActiveItemIsSetWithoutReplacingTheList()
+        {
+            var testNode = new TestNode("<test-case id='42' name='Test'/>");
+            _view.SelectedTestId.Returns("42");
+            _model.GetTestById("42").Returns(testNode);
+            _model.When(m => m.ActiveTestItem = Arg.Any<ITestItem>())
+                .Do(c => _model.Events.SelectedItemChanged += Raise.Event<TestItemEventHandler>(new TestItemEventArgs(testNode)));
+            _view.ClearReceivedCalls();
+
+            _view.SelectInTreeCommand.Execute += Raise.Event<CommandHandler>();
+
+            _model.Received().ActiveTestItem = testNode;
+            _view.DidNotReceive().Clear();
+        }
+
+
+        [Test]
         public void WhenPresenterIsCreated_SplitterPositionIsSet()
         {
             int split = _settings.Gui.ErrorDisplay.SplitterPosition;
