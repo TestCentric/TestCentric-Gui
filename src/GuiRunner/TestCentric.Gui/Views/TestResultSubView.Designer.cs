@@ -1,4 +1,4 @@
-using TestCentric.Gui.Controls;
+﻿using TestCentric.Gui.Controls;
 using TestCentric.Gui.Properties;
 
 namespace TestCentric.Gui.Views
@@ -87,29 +87,24 @@ namespace TestCentric.Gui.Views
             this.detailSectionFlowLayoutPanel.BackColor = System.Drawing.Color.LightYellow;
             this.detailSectionFlowLayoutPanel.Controls.Add(this.passedPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.passedLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.passedLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.failedPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.failedLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.failedLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.warningsPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.warningLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.warningLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.ignoredPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.ignoredLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.ignoredLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.inconclusivePictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.inconclusiveLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.inconclusiveLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.skippedPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.skippedLabel);
-            this.detailSectionFlowLayoutPanel.SetFlowBreak(this.skippedLabel, true);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.notRunPictureBox);
             this.detailSectionFlowLayoutPanel.Controls.Add(this.notRunLabel);
             this.detailSectionFlowLayoutPanel.Location = new System.Drawing.Point(50, 48);
             this.detailSectionFlowLayoutPanel.Name = "detailSectionFlowLayoutPanel";
             this.detailSectionFlowLayoutPanel.AutoSize = true;
             this.detailSectionFlowLayoutPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.detailSectionFlowLayoutPanel.Size = new System.Drawing.Size(191, 184);
+            this.detailSectionFlowLayoutPanel.WrapContents = false;
+            this.detailSectionFlowLayoutPanel.Size = new System.Drawing.Size(191, 28);
             this.detailSectionFlowLayoutPanel.TabIndex = 54;
             this.detailSectionFlowLayoutPanel.Visible = false;
             // 
@@ -126,9 +121,9 @@ namespace TestCentric.Gui.Views
             // passedLabel
             // 
             this.passedLabel.Location = new System.Drawing.Point(25, 3);
-            this.passedLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.passedLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.passedLabel.Name = "passedLabel";
-            this.passedLabel.Size = new System.Drawing.Size(155, 20);
+            this.passedLabel.AutoSize = true;
             this.passedLabel.TabIndex = 46;
             // 
             // failedPictureBox
@@ -144,9 +139,9 @@ namespace TestCentric.Gui.Views
             // failedLabel
             // 
             this.failedLabel.Location = new System.Drawing.Point(25, 29);
-            this.failedLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.failedLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.failedLabel.Name = "failedLabel";
-            this.failedLabel.Size = new System.Drawing.Size(155, 20);
+            this.failedLabel.AutoSize = true;
             this.failedLabel.TabIndex = 48;
             // 
             // warningsPictureBox
@@ -162,9 +157,9 @@ namespace TestCentric.Gui.Views
             // warningLabel
             // 
             this.warningLabel.Location = new System.Drawing.Point(25, 55);
-            this.warningLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.warningLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.warningLabel.Name = "warningLabel";
-            this.warningLabel.Size = new System.Drawing.Size(155, 20);
+            this.warningLabel.AutoSize = true;
             this.warningLabel.TabIndex = 50;
             // 
             // inconclusivePictureBox
@@ -180,9 +175,9 @@ namespace TestCentric.Gui.Views
             // inconclusiveLabel
             // 
             this.inconclusiveLabel.Location = new System.Drawing.Point(25, 81);
-            this.inconclusiveLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.inconclusiveLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.inconclusiveLabel.Name = "inconclusiveLabel";
-            this.inconclusiveLabel.Size = new System.Drawing.Size(142, 20);
+            this.inconclusiveLabel.AutoSize = true;
             this.inconclusiveLabel.TabIndex = 52;
             // 
             // ignoredPictureBox
@@ -198,9 +193,9 @@ namespace TestCentric.Gui.Views
             // ignoredLabel
             // 
             this.ignoredLabel.Location = new System.Drawing.Point(25, 107);
-            this.ignoredLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.ignoredLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.ignoredLabel.Name = "ignoredLabel";
-            this.ignoredLabel.Size = new System.Drawing.Size(155, 20);
+            this.ignoredLabel.AutoSize = true;
             this.ignoredLabel.TabIndex = 54;
             // 
             // skippedPictureBox
@@ -216,9 +211,9 @@ namespace TestCentric.Gui.Views
             // skippedLabel
             // 
             this.skippedLabel.Location = new System.Drawing.Point(25, 133);
-            this.skippedLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.skippedLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.skippedLabel.Name = "skippedLabel";
-            this.skippedLabel.Size = new System.Drawing.Size(155, 20);
+            this.skippedLabel.AutoSize = true;
             this.skippedLabel.TabIndex = 56;
             // 
             // notRunPictureBox
@@ -234,9 +229,9 @@ namespace TestCentric.Gui.Views
             // notRunLabel
             // 
             this.notRunLabel.Location = new System.Drawing.Point(25, 159);
-            this.notRunLabel.Margin = new System.Windows.Forms.Padding(3);
+            this.notRunLabel.Margin = new System.Windows.Forms.Padding(3, 3, 15, 3);
             this.notRunLabel.Name = "notRunLabel";
-            this.notRunLabel.Size = new System.Drawing.Size(155, 20);
+            this.notRunLabel.AutoSize = true;
             this.notRunLabel.TabIndex = 58;
             // 
             // duration

@@ -9,6 +9,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using NUnit;
 using NUnit.UiException.Controls;
+using TestCentric.Gui.Elements;
 
 namespace TestCentric.Gui.Views
 {
@@ -55,6 +56,8 @@ namespace TestCentric.Gui.Views
             };
 
             flowLayoutPanel.Layout += FlowLayoutPanel_Layout;
+
+            SelectInTreeCommand = new CommandMenuElement(selectInTreeMenuItem);
         }
 
         #endregion
@@ -65,6 +68,9 @@ namespace TestCentric.Gui.Views
         public event EventHandler? SourceCodeSplitterDistanceChanged;
         public event EventHandler? SourceCodeSplitOrientationChanged;
         public event EventHandler? SourceCodeDisplayChanged;
+        public ICommand SelectInTreeCommand { get; }
+
+        public string? SelectedTestId => (detailList.SelectedItem as TestResultItem)?.TestId;
 
         public ITestResultSubView TestResultSubView => testResultSubView;
 
@@ -155,11 +161,11 @@ namespace TestCentric.Gui.Views
             });
         }
 
-        public void AddResult(string status, string testName, string? message, string? stackTrace)
+        public void AddResult(string status, string testName, string? message, string? stackTrace, string testId)
         {
             InvokeIfRequired(() =>
             {
-                InsertTestResultItem(new TestResultItem(status, testName, message, stackTrace));
+                InsertTestResultItem(new TestResultItem(status, testName, message, stackTrace, testId));
                 panel1.Visible = true;
             });
         }
@@ -194,27 +200,29 @@ namespace TestCentric.Gui.Views
         {
             if (e.Index >= 0)
             {
-                e.DrawBackground();
+                bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+                Color backColor = selected ? SystemColors.Highlight
+                    : e.Index % 2 == 0 ? SystemColors.Window
+                    : BlendColors(SystemColors.Window, SystemColors.WindowText, 0.05f);
+
+                // Fill the full row width, also beyond the item width when scrolled horizontally
+                var rowBounds = new Rectangle(0, e.Bounds.Top, Math.Max(detailList.ClientSize.Width, detailList.HorizontalExtent), e.Bounds.Height);
+                using (var backBrush = new SolidBrush(backColor))
+                    e.Graphics.FillRectangle(backBrush, rowBounds);
+
                 TestResultItem item = (TestResultItem)detailList.Items[e.Index];
-                Brush brush = (e.State & DrawItemState.Selected) == DrawItemState.Selected
-                    ? SystemBrushes.HighlightText
-                    : SystemBrushes.WindowText;
+                Brush brush = selected ? SystemBrushes.HighlightText : SystemBrushes.WindowText;
                 e.Graphics.DrawString(item.ToString(), detailList.Font, brush, e.Bounds.Left, e.Bounds.Top + ITEM_MARGIN);
+                e.DrawFocusRectangle();
             }
         }
 
-        private void RefillDetailList()
+        private static Color BlendColors(Color baseColor, Color overlay, float amount)
         {
-            if (this.detailList.Items.Count > 0)
-            {
-                this.detailList.BeginUpdate();
-                ArrayList copiedItems = new ArrayList(detailList.Items);
-                this.detailList.Items.Clear();
-                foreach (object item in copiedItems)
-                    this.detailList.Items.Add(item);
-                this.detailList.EndUpdate();
-                this.detailList.Invalidate();
-            }
+            return Color.FromArgb(
+                (int)(baseColor.R + (overlay.R - baseColor.R) * amount),
+                (int)(baseColor.G + (overlay.G - baseColor.G) * amount),
+                (int)(baseColor.B + (overlay.B - baseColor.B) * amount));
         }
 
         private void copyDetailMenuItem_Click(object sender, System.EventArgs e)

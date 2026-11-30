@@ -3,15 +3,14 @@
 // Licensed under the MIT License. See LICENSE file in root directory.
 // ***********************************************************************
 
-using System.Drawing;
 using System.Windows.Forms;
 using NSubstitute;
 using NUnit.Framework;
+using TestCentric.Gui.Elements;
 
 namespace TestCentric.Gui.Presenters
 {
     using Model;
-    using TestCentric.Gui.Model.Settings;
     using Views;
 
     public class ErrorsAndFailuresPresenterTests : PresenterTestBase<IErrorsAndFailuresView>
@@ -113,6 +112,65 @@ namespace TestCentric.Gui.Presenters
 
             VerifyDisplay(shouldDisplay);
         }
+
+        [Test]
+        public void WhenTestSuiteIsSelected_AllAssertionsFromDescendantsTestCases_AreAddedToListBox()
+        {
+            var suite = new TestNode("<test-suite id='1' name='Fixture' type='TestFixture'> <test-case id='2' name='MyTest'/></test-suite>");
+            var resultManager = Substitute.For<ITestResultManager>();
+            _model.TestResultManager.Returns(resultManager);
+
+            resultManager.GetResultForTest("1").Returns(new ResultNode("<test-suite id='1' name='Fixture' type='TestFixture' result='Failed' site='Child' testcasecount='1'/>"));
+            resultManager.GetResultForTest("2").Returns(new ResultNode(
+                "<test-case id='2' name='MyTest' fullname='MyTest' result='Failed' site='Test'>" +
+                "<assertions>" +
+                "<assertion result='Failed'><message>First failure</message><stack-trace>First stack trace</stack-trace></assertion>" +
+                "<assertion result='Warning'><message>Second failure</message><stack-trace>Second stack trace</stack-trace></assertion>" +
+                "</assertions>" +
+                "</test-case>"));
+
+            _model.Events.SelectedItemChanged += Raise.Event<TestItemEventHandler>(new TestItemEventArgs(suite));
+
+            _view.Received(1).AddResult("Failed", "MyTest", "  First failure", "First stack trace", "2");
+            _view.Received(1).AddResult("Warning", "MyTest", "  Second failure", "Second stack trace", "2");
+        }
+
+        [Test]
+        public void WhenTestCaseIsSelected_AllAssertions_AreAddedToListBox()
+        {
+            var testNode = new TestNode("<test-case id='1' name='MyTest' />");
+            var resultManager = Substitute.For<ITestResultManager>();
+            _model.TestResultManager.Returns(resultManager);
+            resultManager.GetResultForTest("1").Returns(new ResultNode(
+                "<test-case id='1' name='MyTest' fullname='MyTest' result='Failed' site='Test'>" +
+                "<assertions>" +
+                "<assertion result='Failed'><message>First failure</message><stack-trace>First stack trace</stack-trace></assertion>" +
+                "<assertion result='Warning'><message>Second failure</message><stack-trace>Second stack trace</stack-trace></assertion>" +
+                "</assertions>" +
+                "</test-case>"));
+
+            _model.Events.SelectedItemChanged += Raise.Event<TestItemEventHandler>(new TestItemEventArgs(testNode));
+
+            _view.Received(1).AddResult("Failed", "MyTest", "  First failure", "First stack trace", "1");
+            _view.Received(1).AddResult("Warning", "MyTest", "  Second failure", "Second stack trace", "1");
+        }
+
+        [Test]
+        public void WhenSelectInTreeIsExecuted_ActiveItemIsSetWithoutReplacingTheList()
+        {
+            var testNode = new TestNode("<test-case id='42' name='Test'/>");
+            _view.SelectedTestId.Returns("42");
+            _model.GetTestById("42").Returns(testNode);
+            _model.When(m => m.ActiveTestItem = Arg.Any<ITestItem>())
+                .Do(c => _model.Events.SelectedItemChanged += Raise.Event<TestItemEventHandler>(new TestItemEventArgs(testNode)));
+            _view.ClearReceivedCalls();
+
+            _view.SelectInTreeCommand.Execute += Raise.Event<CommandHandler>();
+
+            _model.Received().ActiveTestItem = testNode;
+            _view.DidNotReceive().Clear();
+        }
+
 
         [Test]
         public void WhenPresenterIsCreated_SplitterPositionIsSet()
@@ -341,9 +399,9 @@ namespace TestCentric.Gui.Presenters
         {
             // NOTE: We only verify that something was sent, not the content
             if (shouldDisplay)
-                _view.Received().AddResult(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+                _view.Received().AddResult(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
             else
-                _view.DidNotReceiveWithAnyArgs().AddResult(null!, null!, null!, null!);
+                _view.DidNotReceiveWithAnyArgs().AddResult(null!, null!, null!, null!, null!);
         }
     }
 }

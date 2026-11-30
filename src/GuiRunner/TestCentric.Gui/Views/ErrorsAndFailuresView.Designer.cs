@@ -38,6 +38,7 @@ namespace TestCentric.Gui.Views
             this.stackTraceDisplay = new NUnit.UiException.Controls.StackTraceDisplay();
             this.detailListContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.copyDetailMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.selectInTreeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.flowLayoutPanel = new System.Windows.Forms.FlowLayoutPanel();
             this.testResultSubView = new TestCentric.Gui.Views.TestResultSubView();
             this.testOutputSubView = new TestCentric.Gui.Views.TestOutputSubView();
@@ -149,9 +150,10 @@ namespace TestCentric.Gui.Views
             // detailListContextMenuStrip
             // 
             this.detailListContextMenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.copyDetailMenuItem});
+            this.copyDetailMenuItem,
+            this.selectInTreeMenuItem});
             this.detailListContextMenuStrip.Name = "detailListContextMenuStrip";
-            this.detailListContextMenuStrip.Size = new System.Drawing.Size(103, 26);
+            this.detailListContextMenuStrip.Size = new System.Drawing.Size(144, 48);
             // 
             // copyDetailMenuItem
             // 
@@ -159,6 +161,12 @@ namespace TestCentric.Gui.Views
             this.copyDetailMenuItem.Size = new System.Drawing.Size(102, 22);
             this.copyDetailMenuItem.Text = "Copy";
             this.copyDetailMenuItem.Click += new System.EventHandler(this.copyDetailMenuItem_Click);
+            // 
+            // selectInTreeMenuItem
+            // 
+            this.selectInTreeMenuItem.Name = "selectInTreeMenuItem";
+            this.selectInTreeMenuItem.Size = new System.Drawing.Size(143, 22);
+            this.selectInTreeMenuItem.Text = "Select in Tree";
             // 
             // ErrorsAndFailuresView
             // 
@@ -186,6 +194,7 @@ namespace TestCentric.Gui.Views
         public System.Windows.Forms.Splitter tabSplitter;
         private System.Windows.Forms.ContextMenuStrip detailListContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyDetailMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem selectInTreeMenuItem;
         private TestCentric.Gui.Views.TestResultSubView testResultSubView;
         private TestCentric.Gui.Views.TestOutputSubView testOutputSubView;
         private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel;

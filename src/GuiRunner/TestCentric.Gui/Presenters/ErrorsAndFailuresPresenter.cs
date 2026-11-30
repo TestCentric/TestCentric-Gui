@@ -49,6 +49,8 @@ namespace TestCentric.Gui.Presenters
             WireUpEvents();
         }
 
+        private bool _isSelectingInTree;
+
         private void WireUpEvents()
         {
             // Events that arise in the model
@@ -67,6 +69,10 @@ namespace TestCentric.Gui.Presenters
 
             _model.Events.SelectedItemChanged += (TestItemEventArgs e) =>
             {
+                // Selecting a listed test in the tree must not replace the list the user is navigating
+                if (_isSelectingInTree)
+                    return;
+
                 _selectedItem = e.TestItem;
                 var testNode = e.TestItem as TestNode;
                 _selectedResult = testNode == null ? null : _model.TestResultManager.GetResultForTest(testNode.Id);
@@ -76,6 +82,22 @@ namespace TestCentric.Gui.Presenters
             };
 
             // Events that arise in the view
+
+            _view.SelectInTreeCommand.Execute += () =>
+            {
+                if (_view.SelectedTestId is string testId && _model.GetTestById(testId) is TestNode testNode)
+                {
+                    _isSelectingInTree = true;
+                    try
+                    {
+                        _model.ActiveTestItem = testNode;
+                    }
+                    finally
+                    {
+                        _isSelectingInTree = false;
+                    }
+                }
+            };
 
             _view.SplitterPositionChanged += (object? sender, EventArgs e) =>
             {
@@ -114,28 +136,46 @@ namespace TestCentric.Gui.Presenters
         {
             ClearDisplay();
 
-            if (_selectedResult != null &&
-                (_selectedResult.Status == TestStatus.Failed || _selectedResult.Status == TestStatus.Warning) &&
-                _selectedResult.Site != FailureSite.Parent)
-            {
-                string status = _selectedResult.Outcome.Label;
-                if (string.IsNullOrEmpty(status))
-                    status = _selectedResult.Status.ToString();
-                string testName = _selectedResult.FullName;
-
-                if (_selectedResult.IsSuite && _selectedResult.Site == FailureSite.SetUp)
-                    testName += " (TestFixtureSetUp)";
-
-                if (_selectedResult.Assertions.Count > 0)
-                    foreach (var assertion in _selectedResult.Assertions)
-                        AddResult(testName, assertion);
-                else if (_selectedResult.TestCount == 1)
-                    // Add result to detail list only for single test cases: avoid displaying general message "One or more child tests had errors"
-                    AddResult(_selectedResult);
-            }
-
+            AddResults(_selectedItem as TestNode, _selectedResult);
             InitializeTestResultSubView();
             InitializeTestOutputSubView();
+        }
+
+        /// <summary>
+        /// Adds the node's own errors and the errors of all its descendants to the detail list
+        /// </summary>
+        private void AddResults(TestNode? testNode, ResultNode? resultNode)
+        {
+            AddResultsForNode(resultNode);
+
+            if (testNode is not {IsSuite: true})
+                return;
+
+            foreach (TestNode child in testNode.Children)
+            {
+                ResultNode? childResult = _model.TestResultManager.GetResultForTest(child.Id);
+                AddResults(child, childResult);
+            }
+        }
+
+        private void AddResultsForNode(ResultNode? resultNode)
+        {
+            if (resultNode == null ||
+                (resultNode.Status != TestStatus.Failed && resultNode.Status != TestStatus.Warning) ||
+                resultNode.Site == FailureSite.Parent)
+                return;
+
+            string testName = resultNode.FullName;
+
+            if (resultNode.IsSuite && resultNode.Site == FailureSite.SetUp)
+                testName += " (TestFixtureSetUp)";
+
+            if (resultNode.Assertions.Count > 0)
+                foreach (var assertion in resultNode.Assertions)
+                    AddResult(resultNode, testName, assertion);
+            else if (resultNode.TestCount == 1)
+                // Suites with children only report the general message "One or more child tests had errors"; their children are listed separately
+                AddResult(resultNode);
         }
 
         private void ClearDisplay()
@@ -144,24 +184,24 @@ namespace TestCentric.Gui.Presenters
             _testSubViewPresenter.Clear();
         }
 
-        private void AddResult(string testName, AssertionResult assertion)
+        private void AddResult(ResultNode resultNode, string testName, AssertionResult assertion)
         {
             string status = assertion.Status;
-            if (string.IsNullOrEmpty(status) && _selectedResult != null)
-                status = GetStatusDisplay(_selectedResult);
-            _view.AddResult(status, testName, IndentMessage(assertion.Message), assertion.StackTrace);
+            if (string.IsNullOrEmpty(status))
+                status = GetStatusDisplay(resultNode);
+            _view.AddResult(status, testName, IndentMessage(assertion.Message), assertion.StackTrace, resultNode.Id);
         }
 
         private void AddResult(ResultNode resultNode)
         {
-            _view.AddResult(GetStatusDisplay(resultNode), resultNode.FullName, IndentMessage(resultNode.Message), resultNode.StackTrace);
+            _view.AddResult(GetStatusDisplay(resultNode), resultNode.FullName, IndentMessage(resultNode.Message), resultNode.StackTrace, resultNode.Id);
         }
 
         private string GetStatusDisplay(ResultNode resultNode)
         {
-            string status = _selectedResult!.Outcome.Label;
+            string status = resultNode.Outcome.Label;
             if (string.IsNullOrEmpty(status))
-                status = _selectedResult.Status.ToString();
+                status = resultNode.Status.ToString();
             return status;
         }
 

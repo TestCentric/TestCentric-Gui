@@ -401,6 +401,71 @@ namespace TestCentric.Gui.Presenters.TestTree
             Assert.That(fixtureNode2.IsExpanded, Is.EqualTo(false));
         }
 
+
+        [TestCase("A", true, "B")]
+        [TestCase("B", true, "D")]
+        [TestCase("D", true, "B")]
+        [TestCase("D", false, "B")]
+        [TestCase("B", false, "D")]
+        [TestCase("C", false, "B")]
+        public void SelectNextFailedTest_SelectsFailedTestCase(string selectedId, bool forward, string expectedId)
+        {
+            var nodes = CreateTreeWithResults("Passed", "Failed", "Passed", "Failed");
+            _view.SelectedNode = FindTreeNode(nodes, selectedId);
+
+            _strategy.SelectNextFailedTest(forward);
+
+            Assert.That((_view.SelectedNode!.Tag as TestNode)!.Id, Is.EqualTo(expectedId));
+        }
+
+        [Test]
+        public void SelectNextFailedTest_NoFailedTest_SelectionIsUnchanged()
+        {
+            var nodes = CreateTreeWithResults("Passed", "Passed", "Skipped");
+            var selected = FindTreeNode(nodes, "A");
+            _view.SelectedNode = selected;
+
+            _strategy.SelectNextFailedTest(true);
+
+            Assert.That(_view.SelectedNode, Is.SameAs(selected));
+        }
+
+        // Creates the tree Fixture -> A, B, C, D (test cases) with the given results
+        private TreeNodeCollection CreateTreeWithResults(params string[] results)
+        {
+            var nodes = new TreeNode().Nodes;
+            _view.Nodes.Returns(nodes);
+
+            var resultManager = Substitute.For<ITestResultManager>();
+            _model.TestResultManager.Returns(resultManager);
+
+            var fixture = new TreeNode("Fixture") { Tag = new TestNode("<test-suite id='F' name='Fixture' type='TestFixture'/>") };
+            nodes.Add(fixture);
+            for (int i = 0; i < results.Length; i++)
+            {
+                string id = ((char)('A' + i)).ToString();
+                var testNode = new TestNode($"<test-case id='{id}' name='{id}'/>");
+                fixture.Nodes.Add(new TreeNode(id) { Tag = testNode });
+                resultManager.GetResultForTest(id).Returns(new ResultNode($"<test-case id='{id}' name='{id}' result='{results[i]}'/>"));
+            }
+
+            return nodes;
+        }
+
+        private static TreeNode FindTreeNode(TreeNodeCollection nodes, string id)
+        {
+            foreach (TreeNode node in nodes)
+            {
+                if ((node.Tag as TestNode)?.Id == id)
+                    return node;
+                var child = FindTreeNode(node.Nodes, id);
+                if (child != null)
+                    return child;
+            }
+
+            return null!;
+        }
+
         TreeNode CreateTreeNode(string testNodeXml)
         {
             var testNode = new TestNode(testNodeXml);

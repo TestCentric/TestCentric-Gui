@@ -96,6 +96,8 @@ namespace TestCentric.Gui.Views
             ViewAsXmlCommand = new CommandMenuElement(viewAsXmlMenuItem);
             RemoveTestPackageCommand = new CommandMenuElement(removeTestPackageMenuItem);
             TreeViewDeleteKeyCommand = new KeyCommand(treeView, new[] { Keys.Delete, Keys.Back }, null);
+            NextFailureKeyCommand = new KeyCommand(treeView, new[] { Keys.F8 }, null, Keys.None);
+            PreviousFailureKeyCommand = new KeyCommand(treeView, new[] { Keys.F8 }, null, Keys.Shift);
             SortCommand = new CheckedToolStripMenuGroup("Sort", sortByNameMenuItem, sortByDurationMenuItem);
             SortDirectionCommand = new CheckedToolStripMenuGroup("SortDirection", sortAscendingMenuItem, sortDescendingMenuItem);
             OutcomeFilter = new MultiCheckedToolStripButtonGroup(new[] { filterOutcomePassedButton, filterOutcomeFailedButton, filterOutcomeWarningButton, filterOutcomeNotRunButton });
@@ -259,6 +261,8 @@ namespace TestCentric.Gui.Views
         public ICommand RemoveTestPackageCommand { get; private set; }
 
         public IKeyCommand TreeViewDeleteKeyCommand { get; private set; }
+        public IKeyCommand NextFailureKeyCommand { get; private set; }
+        public IKeyCommand PreviousFailureKeyCommand { get; private set; }
         
         public ICommand CollapseToFixturesCommand { get; private set; }
         public ICommand ViewAsXmlCommand { get; private set; }
