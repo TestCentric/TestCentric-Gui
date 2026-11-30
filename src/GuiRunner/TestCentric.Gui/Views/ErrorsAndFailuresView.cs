@@ -103,6 +103,8 @@ namespace TestCentric.Gui.Views
             }
         }
 
+        [DefaultValue(0.5f)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public float SourceCodeSplitterDistance
         {
             get { return sourceCode.SplitterDistance; }
@@ -115,6 +117,8 @@ namespace TestCentric.Gui.Views
             }
         }
 
+        [DefaultValue(Orientation.Vertical)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public Orientation SourceCodeSplitOrientation
         {
             get { return sourceCode.SplitOrientation; }
@@ -128,6 +132,8 @@ namespace TestCentric.Gui.Views
 
         }
 
+        [DefaultValue(true)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool SourceCodeDisplay
         {
             get { return errorBrowser.SelectedDisplay == sourceCode; }
