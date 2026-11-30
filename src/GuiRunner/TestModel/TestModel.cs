@@ -60,8 +60,8 @@ namespace TestCentric.Gui.Model
             AvailableCategories = new List<string>();
             SelectedCategories = new List<string>();
 
+            // The engine installs all extensions when it is initialized.
             _extensionService = Services.GetService<IExtensionService>();
-            _extensionService.InstallExtensions();          
             AvailableAgents =
                 [.. _extensionService.GetExtensionNodes("/NUnit/Engine/AgentLaunchers").Select((n) => n.TypeName)];
 
@@ -95,7 +95,13 @@ namespace TestCentric.Gui.Model
 
             var logFile = $"InternalTrace.{Process.GetCurrentProcess().Id}.gui.log";
             if (options.WorkDirectory != null)
+            {
                 logFile = Path.Combine(options.WorkDirectory, logFile);
+
+                // The user may name a work directory that doesn't exist yet.
+                if (traceLevel != NUnit.Engine.InternalTraceLevel.Off)
+                    Directory.CreateDirectory(options.WorkDirectory);
+            }
 
             InternalTrace.Initialize(logFile, traceLevel);
 

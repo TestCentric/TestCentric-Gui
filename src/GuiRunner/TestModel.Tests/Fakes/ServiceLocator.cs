@@ -35,5 +35,12 @@ namespace TestCentric.Gui.Model.Fakes
         {
             throw new NotImplementedException();
         }
+
+        public IEnumerable<T> GetServices<T>() where T : class
+        {
+            foreach (var service in _services.Values)
+                if (service is T match)
+                    yield return match;
+        }
     }
 }
