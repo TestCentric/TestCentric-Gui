@@ -421,7 +421,7 @@ namespace TestCentric.Gui.Presenters.TestTree
         [Test]
         public void SelectNextFailedTest_NoFailedTest_SelectionIsUnchanged()
         {
-            var nodes = CreateTreeWithResults("Passed", "Warning", "Passed", "Skipped");
+            var nodes = CreateTreeWithResults("Passed", "Passed", "Skipped");
             var selected = FindTreeNode(nodes, "A");
             _view.SelectedNode = selected;
 

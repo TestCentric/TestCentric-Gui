@@ -200,12 +200,16 @@ namespace TestCentric.Gui.Presenters
             {
                 int index = ((start + step * i) % allNodes.Count + allNodes.Count) % allNodes.Count;
                 var treeNode = allNodes[index];
-                if (treeNode.Tag is TestNode { IsSuite: false } testNode &&
-                    GetResultForTest(testNode)?.Outcome.Status == TestStatus.Failed)
+                if (treeNode.Tag is TestNode { IsSuite: false } testNode)
                 {
-                    treeNode.EnsureVisible();
-                    _view.SelectedNode = treeNode;
-                    return;
+                    var result = GetResultForTest(testNode);
+                    if (result?.Outcome.Status == TestStatus.Failed ||
+                        result?.Outcome.Status == TestStatus.Warning)
+                    {
+                        treeNode.EnsureVisible();
+                        _view.SelectedNode = treeNode;
+                        return;
+                    }
                 }
             }
         }

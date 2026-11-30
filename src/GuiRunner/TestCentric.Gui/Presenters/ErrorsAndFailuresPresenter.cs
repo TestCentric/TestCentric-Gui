@@ -136,11 +136,7 @@ namespace TestCentric.Gui.Presenters
         {
             ClearDisplay();
 
-            if (_selectedResult != null)
-            {
-                AddResults(_selectedItem as TestNode, _selectedResult);
-            }
-
+            AddResults(_selectedItem as TestNode, _selectedResult);
             InitializeTestResultSubView();
             InitializeTestOutputSubView();
         }
@@ -148,7 +144,7 @@ namespace TestCentric.Gui.Presenters
         /// <summary>
         /// Adds the node's own errors and the errors of all its descendants to the detail list
         /// </summary>
-        private void AddResults(TestNode? testNode, ResultNode resultNode)
+        private void AddResults(TestNode? testNode, ResultNode? resultNode)
         {
             AddResultsForNode(resultNode);
 
@@ -158,14 +154,14 @@ namespace TestCentric.Gui.Presenters
             foreach (TestNode child in testNode.Children)
             {
                 ResultNode? childResult = _model.TestResultManager.GetResultForTest(child.Id);
-                if (childResult != null)
-                    AddResults(child, childResult);
+                AddResults(child, childResult);
             }
         }
 
-        private void AddResultsForNode(ResultNode resultNode)
+        private void AddResultsForNode(ResultNode? resultNode)
         {
-            if ((resultNode.Status != TestStatus.Failed && resultNode.Status != TestStatus.Warning) ||
+            if (resultNode == null ||
+                (resultNode.Status != TestStatus.Failed && resultNode.Status != TestStatus.Warning) ||
                 resultNode.Site == FailureSite.Parent)
                 return;
 
