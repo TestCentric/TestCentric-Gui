@@ -18,6 +18,10 @@ namespace TestCentric.Gui.Model
     {
         private static readonly string PROJECT_PATH = Path.GetFullPath("dummy.tcproj");
 
+        // Tracing writes a log file in the work directory, so cases that trace use a real one.
+        private static readonly string TRACE_WORK_DIRECTORY =
+            Path.Combine(Path.GetTempPath(), "TestCentric.Gui.Model.Tests", "WorkDirectory");
+
         private ITestModel _model = null!;
         private GuiOptions _options = null!;
         private ITestEngine _engine = null!;
@@ -43,6 +47,17 @@ namespace TestCentric.Gui.Model
             _model.OpenExistingProject(PROJECT_PATH);
 
             CheckProjectAndPackageSettings();
+        }
+
+        [Test]
+        public void CreateTestModel_TracingWithMissingWorkDirectory_CreatesIt()
+        {
+            string workDirectory = Path.Combine(TRACE_WORK_DIRECTORY, Path.GetRandomFileName());
+            Assert.That(workDirectory, Does.Not.Exist);
+
+            CreateTestModel(["dummy.dll", "--trace=Error", $"--work={workDirectory}"]);
+
+            Assert.That(workDirectory, Does.Exist);
         }
 
         private void CreateTestModel(string[] args)
@@ -109,9 +124,9 @@ namespace TestCentric.Gui.Model
             ["dummy.dll"],
             ["dummy.dll", "--work=/Path/To/Directory"],
             ["dummy.dll", "--trace=Off"],
-            ["dummy.dll", "--trace=Error", "--work=/Path/To/Directory"],
+            ["dummy.dll", "--trace=Error", $"--work={TRACE_WORK_DIRECTORY}"],
             ["dummy.dll", "--trace=Warning"],
-            ["dummy.dll", "--trace=Info", "--work=/Path/To/Directory"],
+            ["dummy.dll", "--trace=Info", $"--work={TRACE_WORK_DIRECTORY}"],
             ["dummy.dll", "--trace=Debug"],
             ["dummy.dll", "--work=/Some/Directory", "--agents:32"],
             ["dummy.dll", "--agents:5"],

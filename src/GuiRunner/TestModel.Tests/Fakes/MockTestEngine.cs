@@ -4,6 +4,7 @@
 // ***********************************************************************
 
 using System;
+using System.Collections.Generic;
 using System.Xml;
 using NUnit.Engine;
 
@@ -59,6 +60,8 @@ namespace TestCentric.Gui.Model.Fakes
         NUnit.Engine.InternalTraceLevel ITestEngine.InternalTraceLevel { get; set; }
 
         NUnit.Engine.IServiceLocator ITestEngine.Services { get { return _services; } }
+
+        IList<string> ITestEngine.ExtensionDirectories { get; } = new List<string>();
 
         string ITestEngine.WorkDirectory 
         {
