@@ -69,9 +69,7 @@ namespace TestCentric.Gui
                 return 3;
             }
 
-            var installedAgents = model.Services.GetService<IExtensionService>().GetExtensionNodes("/NUnit/Engine/AgentLaunchers");
-
-            if (installedAgents.Count() == 0)
+            if (model.AvailableAgents.Count == 0)
             {
                 if (!MessageDisplay.OkCancel(
                     "Either the GUI was installed without any agents or the installed agents have been deleted. " +

@@ -25,6 +25,7 @@ namespace TestCentric.Gui.Model
     {
         static Logger log = InternalTrace.GetLogger(typeof(TestModel));
 
+        private const string AGENT_LAUNCHER_EXTENSION_PATH = "/NUnit/Engine/AgentLaunchers";
         private const string PROJECT_LOADER_EXTENSION_PATH = "/NUnit/Engine/ProjectLoaders";
         private const string NUNIT_PROJECT_LOADER = "NUnit.Engine.Services.ProjectLoaders.NUnitProjectLoader";
         private const string VISUAL_STUDIO_PROJECT_LOADER = "NUnit.Engine.Services.ProjectLoaders.VisualStudioProjectLoader";
@@ -63,14 +64,15 @@ namespace TestCentric.Gui.Model
             // The engine installs all extensions when it is initialized.
             _extensionService = Services.GetService<IExtensionService>();
             AvailableAgents =
-                [.. _extensionService.GetExtensionNodes("/NUnit/Engine/AgentLaunchers").Select((n) => n.TypeName)];
+                [.. _extensionService.Extensions.Where(x => x.Path == AGENT_LAUNCHER_EXTENSION_PATH).Select(x => x.TypeName)];
 
-            foreach (var node in _extensionService.GetExtensionNodes(PROJECT_LOADER_EXTENSION_PATH))
+            foreach (var extension in _extensionService.Extensions.Where(x => x.Path == PROJECT_LOADER_EXTENSION_PATH))
             {
-                SupportedProjectExtensions.AddRange(node.GetValues("FileExtension"));
-                if (node.TypeName == NUNIT_PROJECT_LOADER)
+                if (extension.Properties.TryGetValue("FileExtension", out var fileExtensions))
+                    SupportedProjectExtensions.AddRange(fileExtensions);
+                if (extension.TypeName == NUNIT_PROJECT_LOADER)
                     NUnitProjectSupport = true;
-                else if (node.TypeName == VISUAL_STUDIO_PROJECT_LOADER)
+                else if (extension.TypeName == VISUAL_STUDIO_PROJECT_LOADER)
                     VisualStudioSupport = true;
             }
 
