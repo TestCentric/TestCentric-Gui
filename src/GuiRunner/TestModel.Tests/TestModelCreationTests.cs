@@ -3,6 +3,7 @@
 // Licensed under the MIT License. See LICENSE file in root directory.
 // ***********************************************************************
 
+using System.Collections.Generic;
 using System.IO;
 using NSubstitute;
 using NUnit.Engine;
@@ -58,6 +59,43 @@ namespace TestCentric.Gui.Model
             CreateTestModel(["dummy.dll", "--trace=Error", $"--work={workDirectory}"]);
 
             Assert.That(workDirectory, Does.Exist);
+        }
+
+        [Test]
+        public void CreateTestModel_AvailableAgents_AreTheInstalledAgentLaunchers()
+        {
+            var model = CreateTestModelWithExtensions(
+                new ExtensionInfo { Path = "/NUnit/Engine/AgentLaunchers", TypeName = "Agent1" },
+                new ExtensionInfo { Path = "/NUnit/Engine/ResultWriters", TypeName = "Writer" },
+                new ExtensionInfo { Path = "/NUnit/Engine/AgentLaunchers", TypeName = "Agent2" });
+
+            Assert.That(model.AvailableAgents, Is.EqualTo(new[] { "Agent1", "Agent2" }));
+        }
+
+        [TestCase("NUnit.Engine.Services.ProjectLoaders.NUnitProjectLoader", ".nunit", true, false)]
+        [TestCase("NUnit.Engine.Services.ProjectLoaders.VisualStudioProjectLoader", ".sln", false, true)]
+        public void CreateTestModel_ProjectLoaderInstalled_ProjectsAreSupported(
+            string typeName, string fileExtension, bool nunitSupport, bool visualStudioSupport)
+        {
+            var model = CreateTestModelWithExtensions(
+                new ExtensionInfo
+                {
+                    Path = "/NUnit/Engine/ProjectLoaders",
+                    TypeName = typeName,
+                    Properties = new Dictionary<string, IReadOnlyList<string>> { ["FileExtension"] = new[] { fileExtension } }
+                });
+
+            Assert.That(model.SupportedProjectExtensions, Is.EqualTo(new[] { fileExtension }));
+            Assert.That(model.NUnitProjectSupport, Is.EqualTo(nunitSupport));
+            Assert.That(model.VisualStudioSupport, Is.EqualTo(visualStudioSupport));
+        }
+
+        private static ITestModel CreateTestModelWithExtensions(params ExtensionInfo[] extensions)
+        {
+            ITestEngine engine = new MockTestEngine();
+            ((ExtensionService)engine.Services.GetService<IExtensionService>()).AddExtensions(extensions);
+
+            return TestModel.CreateTestModel(engine);
         }
 
         private void CreateTestModel(string[] args)

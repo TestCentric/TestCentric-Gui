@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
 using NUnit.Engine;
-using NUnit.Extensibility;
 
 namespace TestCentric.Gui.Dialogs
 {
@@ -17,9 +16,9 @@ namespace TestCentric.Gui.Dialogs
     /// </summary>
     public partial class ExtensionDialog : System.Windows.Forms.Form
     {
-        private IList<IExtensionPoint> _extensionPoints;
-        private IList<IExtensionNode> _extensionPointExtensions;
-        private IList<IExtensionNode> _allExtensions;
+        private IList<ExtensionPointInfo> _extensionPoints;
+        private IList<ExtensionInfo> _extensionPointExtensions;
+        private IList<ExtensionInfo> _allExtensions;
 
         private IExtensionService _extensionService;
 
@@ -55,7 +54,7 @@ namespace TestCentric.Gui.Dialogs
 
         private void Tab1_InitialDisplay()
         {
-            _allExtensions = new List<IExtensionNode>(_extensionService.Extensions);
+            _allExtensions = new List<ExtensionInfo>(_extensionService.Extensions);
             foreach (var extension in _allExtensions)
             {
                 ListViewItem item = new ListViewItem(
@@ -81,10 +80,10 @@ namespace TestCentric.Gui.Dialogs
                 extensionDescription1.Text = extension.Description ?? "==None Provided==";
 
                 extensionProperties1.Clear();
-                foreach (string prop in extension.PropertyNames)
+                foreach (var prop in extension.Properties)
                 {
-                    var sb = new StringBuilder($"{prop} :");
-                    foreach (string val in extension.GetValues(prop))
+                    var sb = new StringBuilder($"{prop.Key} :");
+                    foreach (string val in prop.Value)
                         sb.Append(" " + val);
 
                     extensionProperties1.AppendText(sb.ToString() + Environment.NewLine);
@@ -92,7 +91,7 @@ namespace TestCentric.Gui.Dialogs
                 extensionProperties1.Select(0, 0);
                 extensionProperties1.ScrollToCaret();
                 assemblyPath1.Text = extension.AssemblyPath;
-                assemblyVersion1.Text = extension.AssemblyVersion.ToString();
+                assemblyVersion1.Text = extension.AssemblyVersion?.ToString() ?? "==Unknown==";
 
                 extensionPointPath.Text = extension.Path ?? "--No Path Found==";
 
@@ -102,7 +101,7 @@ namespace TestCentric.Gui.Dialogs
 
         private void Tab2_InitialDisplay()
         {
-            _extensionPoints = new List<IExtensionPoint>(_extensionService.ExtensionPoints);
+            _extensionPoints = new List<ExtensionPointInfo>(_extensionService.ExtensionPoints);
 
             foreach (var ep in _extensionPoints)
                 extensionPointsListBox.Items.Add(ep.Path);
@@ -117,7 +116,7 @@ namespace TestCentric.Gui.Dialogs
             if (index >= 0)
             {
                 var ep = _extensionPoints[index];
-                _extensionPointExtensions = new List<IExtensionNode>(ep.Extensions);
+                _extensionPointExtensions = new List<ExtensionInfo>(ep.Extensions);
                 extensionPointDescriptionTextBox.Text = ep.Description ?? "==None Provided==";
 
                 extensionListView2.Items.Clear();
@@ -160,17 +159,17 @@ namespace TestCentric.Gui.Dialogs
                 extensionDescription2.Text = extension.Description ?? "==None Provided==";
 
                 extensionProperties2.Clear();
-                foreach (string prop in extension.PropertyNames)
+                foreach (var prop in extension.Properties)
                 {
-                    var sb = new StringBuilder($"{prop} :");
-                    foreach (string val in extension.GetValues(prop))
+                    var sb = new StringBuilder($"{prop.Key} :");
+                    foreach (string val in prop.Value)
                         sb.Append(" " + val);
 
                     extensionProperties2.AppendText(sb.ToString() + Environment.NewLine);
                 }
 
                 assemblyPath2.Text = extension.AssemblyPath;
-                assemblyVersion2.Text = extension.AssemblyVersion.ToString();
+                assemblyVersion2.Text = extension.AssemblyVersion?.ToString() ?? "==Unknown==";
 
                 //AdjustListViewLayout();
             }
